@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chinxachunxachen Adventure</title>
+
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #5dc1ff;
+  font-family: Arial;
+}
+
+#world {
+  position: absolute;
+  width: 8000px;
+  height: 100vh;
+}
+
+.player {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  background: url("https://i.imgur.com/7yUvePI.png") center/cover;
+}
+
+.ground {
+  position: absolute;
+  height: 50px;
+  background: #7a4a1d;
+}
+
+.coin {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  background: url("https://i.imgur.com/7Fz3K7R.png") center/cover;
+}
+
+.enemy {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  background: url("https://i.imgur.com/dYcYQ7E.png") center/cover;
+}
+
+.goal {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  background: url("https://i.imgur.com/8jzQ4ZJ.png") center/cover;
+}
+
+#ui {
+  position: fixed;
+  bottom: 10px;
+  left: 10px;
+  z-index: 999;
+}
+
+button {
+  font-size: 22px;
+  margin: 5px;
+  padding: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="world"></div>
+
+<div id="ui">
+  <button onclick="left()">⬅️</button>
+  <button onclick="jump()">⬆️</button>
+  <button onclick="right()">➡️</button>
+  <button onclick="attack()">👊</button>
+</div>
+
+<script>
+const world = document.getElementById("world");
+
+// PLAYER
+const player = document.createElement("div");
+player.className = "player";
+world.appendChild(player);
+
+let px = 100, py = 300;
+let vy = 0;
+let onGround = false;
+let attacking = false;
+let coins = 0;
+
+// GRAVIDADE
+const gravity = 0.8;
+
+// CHÃO
+for (let i = 0; i < 160; i++) {
+  let g = document.createElement("div");
+  g.className = "ground";
+  g.style.width = "50px";
+  g.style.left = (i * 50) + "px";
+  g.style.top = "350px";
+  world.appendChild(g);
+}
+
+// MOEDAS
+const coinElements = [];
+for (let i = 0; i < 80; i++) {
+  let c = document.createElement("div");
+  c.className = "coin";
+  c.style.left = (300 + i * 90) + "px";
+  c.style.top = (260 + Math.random() * 60) + "px";
+  world.appendChild(c);
+  coinElements.push(c);
+}
+
+// INIMIGOS
+const enemies = [];
+for (let i = 0; i < 25; i++) {
+  let e = document.createElement("div");
+  e.className = "enemy";
+  e.style.left = (600 + i * 300) + "px";
+  e.style.top = "310px";
+  world.appendChild(e);
+  enemies.push({ el: e, alive: true });
+}
+
+// OBJETIVO
+const goal = document.createElement("div");
+goal.className = "goal";
+goal.style.left = "7900px";
+goal.style.top = "290px";
+world.appendChild(goal);
+
+// CONTROLES
+function left(){ px -= 20; }
+function right(){ px += 20; }
+function jump(){
+  if(onGround){
+    vy = -15;
+    onGround = false;
+  }
+}
+function attack(){
+  attacking = true;
+  setTimeout(()=> attacking = false, 200);
+}
+
+// LOOP
+function update(){
+  vy += gravity;
+  py += vy;
+
+  if(py >= 300){
+    py = 300;
+    vy = 0;
+    onGround = true;
+  }
+
+  // MOEDAS
+  coinElements.forEach(c=>{
+    if(c && Math.abs(px - c.offsetLeft) < 30 && Math.abs(py - c.offsetTop) < 30){
+      coins++;
+      c.remove();
+      coinElements[coinElements.indexOf(c)] = null;
+    }
+  });
+
+  // INIMIGOS
+  enemies.forEach(en=>{
+    if(!en.alive) return;
+    let ex = en.el.offsetLeft;
+    if(Math.abs(px - ex) < 40){
+      if(attacking){
+        en.alive = false;
+        en.el.remove();
+      } else {
+        px -= 40; // dano
+      }
+    }
+  });
+
+  // VITÓRIA
+  if(px > 7850){
+    alert("🏆 Você salvou a porca! Moedas: " + coins);
+    location.reload();
+  }
+
+  player.style.left = px + "px";
+  player.style.top = py + "px";
+
+  window.scrollTo(px - innerWidth / 2, 0);
+
+  requestAnimationFrame(update);
+}
+
+update();
+</script>
+
+</body>
+</html><!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chinxachunxachen Adventure</title>
+
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #5dc1ff;
+  font-family: Arial;
+}
+
+#world {
+  position: absolute;
+  width: 8000px;
+  height: 100vh;
+}
+
+.player {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  background: url("https://i.imgur.com/7yUvePI.png") center/cover;
+}
+
+.ground {
+  position: absolute;
+  height: 50px;
+  background: #7a4a1d;
+}
+
+.coin {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  background: url("https://i.imgur.com/7Fz3K7R.png") center/cover;
+}
+
+.enemy {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  background: url("https://i.imgur.com/dYcYQ7E.png") center/cover;
+}
+
+.goal {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  background: url("https://i.imgur.com/8jzQ4ZJ.png") center/cover;
+}
+
+#ui {
+  position: fixed;
+  bottom: 10px;
+  left: 10px;
+  z-index: 999;
+}
+
+button {
+  font-size: 22px;
+  margin: 5px;
+  padding: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="world"></div>
+
+<div id="ui">
+  <button onclick="left()">⬅️</button>
+  <button onclick="jump()">⬆️</button>
+  <button onclick="right()">➡️</button>
+  <button onclick="attack()">👊</button>
+</div>
+
+<script>
+const world = document.getElementById("world");
+
+// PLAYER
+const player = document.createElement("div");
+player.className = "player";
+world.appendChild(player);
+
+let px = 100, py = 300;
+let vy = 0;
+let onGround = false;
+let attacking = false;
+let coins = 0;
+
+// GRAVIDADE
+const gravity = 0.8;
+
+// CHÃO
+for (let i = 0; i < 160; i++) {
+  let g = document.createElement("div");
+  g.className = "ground";
+  g.style.width = "50px";
+  g.style.left = (i * 50) + "px";
+  g.style.top = "350px";
+  world.appendChild(g);
+}
+
+// MOEDAS
+const coinElements = [];
+for (let i = 0; i < 80; i++) {
+  let c = document.createElement("div");
+  c.className = "coin";
+  c.style.left = (300 + i * 90) + "px";
+  c.style.top = (260 + Math.random() * 60) + "px";
+  world.appendChild(c);
+  coinElements.push(c);
+}
+
+// INIMIGOS
+const enemies = [];
+for (let i = 0; i < 25; i++) {
+  let e = document.createElement("div");
+  e.className = "enemy";
+  e.style.left = (600 + i * 300) + "px";
+  e.style.top = "310px";
+  world.appendChild(e);
+  enemies.push({ el: e, alive: true });
+}
+
+// OBJETIVO
+const goal = document.createElement("div");
+goal.className = "goal";
+goal.style.left = "7900px";
+goal.style.top = "290px";
+world.appendChild(goal);
+
+// CONTROLES
+function left(){ px -= 20; }
+function right(){ px += 20; }
+function jump(){
+  if(onGround){
+    vy = -15;
+    onGround = false;
+  }
+}
+function attack(){
+  attacking = true;
+  setTimeout(()=> attacking = false, 200);
+}
+
+// LOOP
+function update(){
+  vy += gravity;
+  py += vy;
+
+  if(py >= 300){
+    py = 300;
+    vy = 0;
+    onGround = true;
+  }
+
+  // MOEDAS
+  coinElements.forEach(c=>{
+    if(c && Math.abs(px - c.offsetLeft) < 30 && Math.abs(py - c.offsetTop) < 30){
+      coins++;
+      c.remove();
+      coinElements[coinElements.indexOf(c)] = null;
+    }
+  });
+
+  // INIMIGOS
+  enemies.forEach(en=>{
+    if(!en.alive) return;
+    let ex = en.el.offsetLeft;
+    if(Math.abs(px - ex) < 40){
+      if(attacking){
+        en.alive = false;
+        en.el.remove();
+      } else {
+        px -= 40; // dano
+      }
+    }
+  });
+
+  // VITÓRIA
+  if(px > 7850){
+    alert("🏆 Você salvou a porca! Moedas: " + coins);
+    location.reload();
+  }
+
+  player.style.left = px + "px";
+  player.style.top = py + "px";
+
+  window.scrollTo(px - innerWidth / 2, 0);
+
+  requestAnimationFrame(update);
+}
+
+update();
+</script>
+
+</body>
+</html>
